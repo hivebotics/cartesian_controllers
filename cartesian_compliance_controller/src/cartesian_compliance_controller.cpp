@@ -64,6 +64,7 @@ CartesianComplianceController::on_init()
 
   auto_declare<std::string>("compliance_ref_link", "");
   auto_declare<bool>("stiffness_in_base_frame", false);
+  auto_declare<bool>("force_feedback_enabled", true);
 
   constexpr double default_lin_stiff = 500.0;
   constexpr double default_rot_stiff = 50.0;
@@ -138,7 +139,9 @@ controller_interface::return_type CartesianComplianceController::update(
 
   // Control the robot motion in such a way that the resulting net force
   // vanishes. This internal control needs some simulation time steps.
-  for (int i = 0; i < Base::m_iterations; ++i)
+  const auto configured_iterations = get_node()->get_parameter("solver.iterations").as_int();
+  const auto iterations = configured_iterations < 1 ? 1 : (configured_iterations > 100 ? 100 : configured_iterations);
+  for (int i = 0; i < iterations; ++i)
   {
     // The internal 'simulation time' is deliberately independent of the outer
     // control cycle.
@@ -174,13 +177,16 @@ ctrl::Vector6D CartesianComplianceController::computeComplianceError()
     get_node()->get_parameter("stiffness_in_base_frame").as_bool()
       ? m_stiffness : Base::displayInBaseLink(m_stiffness, m_compliance_ref_link);
 
+  ctrl::Vector6D force_error = ctrl::Vector6D::Zero();
+  if (get_node()->get_parameter("force_feedback_enabled").as_bool())
+    force_error = ForceBase::computeForceError();
   ctrl::Vector6D net_force =
 
     // Spring force in base orientation
     stiffness_in_base * MotionBase::computeMotionError()
 
     // Sensor and target force in base orientation
-    + ForceBase::computeForceError();
+    + force_error;
 
   return net_force;
 }
