@@ -139,9 +139,7 @@ controller_interface::return_type CartesianComplianceController::update(
 
   // Control the robot motion in such a way that the resulting net force
   // vanishes. This internal control needs some simulation time steps.
-  const auto configured_iterations = get_node()->get_parameter("solver.iterations").as_int();
-  const auto iterations = configured_iterations < 1 ? 1 : (configured_iterations > 100 ? 100 : configured_iterations);
-  for (int i = 0; i < iterations; ++i)
+  for (int i = 0; i < Base::m_iterations; ++i)
   {
     // The internal 'simulation time' is deliberately independent of the outer
     // control cycle.
