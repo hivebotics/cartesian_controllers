@@ -108,7 +108,7 @@ protected:
   KDL::Frame m_target_frame;
   KDL::Frame m_current_frame;
 
-  void targetFrameCallback(const geometry_msgs::msg::PoseStamped::SharedPtr target);
+  virtual void targetFrameCallback(const geometry_msgs::msg::PoseStamped::SharedPtr target);
 
   rclcpp::Subscription<geometry_msgs::msg::PoseStamped>::SharedPtr m_target_frame_subscr;
 };

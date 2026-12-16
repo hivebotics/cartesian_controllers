@@ -14,6 +14,7 @@ find_package(Eigen3 3.3 REQUIRED NO_MODULE)
 add_definitions(-DEIGEN_MPL2_ONLY)
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(diagnostic_msgs REQUIRED)
 find_package(cartesian_controller_base REQUIRED)
 find_package(cartesian_motion_controller REQUIRED)
 find_package(cartesian_force_controller REQUIRED)
@@ -21,6 +22,7 @@ find_package(cartesian_force_controller REQUIRED)
 # Convenience variable for dependencies
 set(THIS_PACKAGE_INCLUDE_DEPENDS
         rclcpp
+        diagnostic_msgs
         cartesian_controller_base
         cartesian_motion_controller
         cartesian_force_controller
@@ -92,4 +94,13 @@ ament_export_libraries(
   ${PROJECT_NAME}
 )
 
+if(BUILD_TESTING)
+  find_package(ament_cmake_gtest REQUIRED)
+  ament_add_gtest(test_airborne_handover test/test_airborne_handover.cpp)
+  target_include_directories(test_airborne_handover PRIVATE include)
+  ament_add_gtest(test_controller_handover test/test_controller_handover.cpp)
+  target_include_directories(test_controller_handover PRIVATE include)
+  target_link_libraries(test_controller_handover ${PROJECT_NAME})
+  ament_target_dependencies(test_controller_handover ${THIS_PACKAGE_INCLUDE_DEPENDS})
+endif()
 ament_package()

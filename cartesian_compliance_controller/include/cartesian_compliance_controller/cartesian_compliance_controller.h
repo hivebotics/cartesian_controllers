@@ -46,6 +46,9 @@
 #include <cartesian_motion_controller/cartesian_motion_controller.h>
 
 #include <controller_interface/controller_interface.hpp>
+#include <diagnostic_msgs/msg/diagnostic_array.hpp>
+#include <atomic>
+#include <cartesian_compliance_controller/airborne_handover.h>
 
 namespace cartesian_compliance_controller
 {
@@ -94,6 +97,7 @@ public:
   using ForceBase = cartesian_force_controller::CartesianForceController;
 
 private:
+  friend struct AirborneControllerTestAccess;
   /**
      * @brief Compute the net force of target wrench and stiffness-related pose offset
      *
@@ -101,6 +105,22 @@ private:
      */
   ctrl::Vector6D computeComplianceError();
 
+  void targetFrameCallback(const geometry_msgs::msg::PoseStamped::SharedPtr target) override;
+  void targetWrenchCallback(const geometry_msgs::msg::WrenchStamped::SharedPtr wrench) override;
+  void publishHandover(const rclcpp::Time & time, const std::string & state);
+  std::atomic<bool> m_handover_active{false};
+  std::atomic<bool> m_previous_feedback{true};
+  std::atomic<int64_t> m_target_barrier_ns{0};
+  double m_handover_duration{0.3};
+  AirborneHandover m_handover_blend;
+  double m_handover_weight{1.0};
+  uint64_t m_handover_id{0};
+  KDL::Frame m_handover_pose;
+  ctrl::Vector6D m_handover_start_error{ctrl::Vector6D::Zero()};
+  ctrl::Vector6D m_last_error{ctrl::Vector6D::Zero()};
+  rclcpp_lifecycle::LifecyclePublisher<diagnostic_msgs::msg::DiagnosticArray>::SharedPtr m_handover_pub;
+  bool m_update_feedback{true};
+  bool m_update_base_axes{false};
   ctrl::Matrix6D m_stiffness;
   std::string m_compliance_ref_link;
 };

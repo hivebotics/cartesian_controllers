@@ -102,8 +102,10 @@ protected:
   std::string m_new_ft_sensor_ref;
   void setFtSensorReferenceFrame(const std::string & new_ref);
 
+  void clearTargetWrench() { m_target_wrench.setZero(); }
+  virtual void targetWrenchCallback(const geometry_msgs::msg::WrenchStamped::SharedPtr wrench);
+
 private:
-  void targetWrenchCallback(const geometry_msgs::msg::WrenchStamped::SharedPtr wrench);
   void ftSensorWrenchCallback(const geometry_msgs::msg::WrenchStamped::SharedPtr wrench);
 
   rclcpp::Subscription<geometry_msgs::msg::WrenchStamped>::SharedPtr m_target_wrench_subscriber;

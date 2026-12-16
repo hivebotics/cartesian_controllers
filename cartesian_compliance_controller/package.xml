@@ -14,12 +14,14 @@
   <depend>hardware_interface</depend>
   <depend>pluginlib</depend>
   <depend>rclcpp</depend>
+  <depend>diagnostic_msgs</depend>
   <depend>cartesian_controller_base</depend>
   <depend>cartesian_motion_controller</depend>
   <depend>cartesian_force_controller</depend>
   <depend>controller_interface</depend>
 
   <test_depend>ament_lint_common</test_depend>
+  <test_depend>ament_cmake_gtest</test_depend>
 
   <export>
     <build_type>ament_cmake</build_type>
